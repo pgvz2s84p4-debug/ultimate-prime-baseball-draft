@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ultimate Prime Baseball Draft</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: radial-gradient(circle at top, #18442f 0%, #101010 45%, #050505 100%);
+      color: #fff;
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3 {
+      color: #00ff88;
+      text-align: center;
+    }
+
+    p {
+      color: #ddd;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+
+    .pill {
+      background: #161616;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      font-size: .82rem;
+    }
+
+    .pill strong {
+      display: block;
+      color: #00ff88;
+      font-size: 1.05rem;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: rgba(30,30,30,.96);
+      border: 1px solid rgba(0,255,136,.14);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 8px 22px rgba(0,0,0,.35);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background: #111;
+      color: #fff;
+      font-size: .95rem;
+    }
+
+    .player-list {
+      max-height: 760px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .player-card {
+      background: #292929;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .player-card:hover,
+    .player-card:active {
+      background: #373737;
+      border-color: #00ff88;
+    }
+
+    .player-card.drafted {
+      opacity: .38;
+      pointer-events: none;
+    }
+
+    .team-card {
+      cursor: pointer;
+    }
+
+    .team-card:hover {
+      border-color: #ff6666;
+      background: #3a2626;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .name {
+      font-weight: 800;
+    }
+
+    .meta {
+      color: #aaa;
+      font-size: .84rem;
+      margin-top: 4px;
+    }
+
+    .pos {
+      color: #fff;
+      font-weight: 900;
+      display: inline-block;
+      min-width: 38px;
+    }
+
+    .rating {
+      color: #00ff88;
+      font-weight: 900;
+      font-size: 1.05rem;
+    }
+
+    .attrs {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+      font-size: .72rem;
+      color: #bbb;
+    }
+
+    .attr {
+      background: #151515;
+      border: 1px solid #343434;
+      border-radius: 6px;
+      padding: 5px;
+      text-align: center;
+    }
+
+    .attr strong {
+      display: block;
+      color: #fff;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 900;
+      background: #00ff88;
+      color: #111;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn.secondary {
+      background: #333;
+      color: #fff;
+      border: 1px solid #555;
+    }
+
+    .btn:disabled {
+      background: #555;
+      color: #aaa;
+      cursor: not-allowed;
+    }
+
+    #results {
+      margin-top: 16px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+      color: #ffaa00;
+      line-height: 1.5;
+      min-height: 100px;
+    }
+
+    .small {
+      font-size: .87rem;
+      color: #aaa;
+    }
+
+    .requirements {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .req {
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 9px;
+      padding: 8px;
+      text-align: center;
+      font-size: .82rem;
+    }
+
+    .good {
+      color: #00ff88;
+    }
+
+    .bad {
+      color: #ff6666;
+    }
+
+    @media(max-width:900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        grid-template-columns: repeat(2,1fr);
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .attrs {
+        grid-template-columns: repeat(3,1fr);
+      }
+
+      .requirements {
+        grid-template-columns: repeat(2,1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <h1>Ultimate Prime Baseball Draft</h1>
+    <p>
+      Draft a 26-man all-time roster from 100+ players across eras, all in their prime.
+      Build a balanced team, simulate 162 games, then chase the World Series.
+    </p>
+
+    <div class="topbar">
+      <div class="pill"><strong id="count">0/26</strong>Roster</div>
+      <div class="pill"><strong id="overall">0</strong>Overall</div>
+      <div class="pill"><strong id="offense">0</strong>Offense</div>
+      <div class="pill"><strong id="defense">0</strong>Defense</div>
+      <div class="pill"><strong id="pitching">0</strong>Pitching</div>
+      <div class="pill"><strong id="chemistry">0</strong>Chemistry</div>
+    </div>
+
+    <div class="container">
+      <div class="panel">
+        <h2>Draft Board</h2>
+
+        <div class="controls">
+          <input id="search" placeholder="Search player..."/>
+
+          <select id="posFilter">
+            <option value="ALL">All positions</option>
+            <option value="C">C</option>
+            <option value="1B">1B</option>
+            <option value="2B">2B</option>
+            <option value="3B">3B</option>
+            <option value="SS">SS</option>
+            <option value="OF">OF</option>
+            <option value="DH">DH</option>
+            <option value="SP">SP</option>
+            <option value="CP">CP</option>
+          </select>
+
+          <select id="eraFilter">
+            <option value="ALL">All eras</option>
+            <option value="Dead Ball">Dead Ball</option>
+            <option value="Negro Leagues">Negro Leagues</option>
+            <option value="Legend">Legend</option>
+            <option value="Steroid Era">Steroid Era</option>
+            <option value="Modern">Modern</option>
+          </select>
+        </div>
+
+        <p class="small">Tap a player to draft. Players are sorted by prime rating.</p>
+        <div id="playerList" class="player-list"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Your 26-Man Roster</h2>
+
+        <div class="requirements">
+          <div class="req" id="reqC">C: 0/1</div>
+          <div class="req" id="reqIF">IF: 0/4</div>
+          <div class="req" id="reqOF">OF: 0/3</div>
+          <div class="req" id="reqDH">DH: 0/1</div>
+          <div class="req" id="reqSP">SP: 0/5</div>
+          <div class="req" id="reqCP">CP: 0/1</div>
+        </div>
+
+        <p class="small">Tap a drafted player to remove him.</p>
+
+        <div id="teamList" class="team-grid"></div>
+
+        <button class="btn" id="simBtn" disabled>Simulate Season + Playoffs</button>
+        <button class="btn secondary" id="autoBtn">Auto Draft Best Balanced Team</button>
+        <button class="btn secondary" id="resetBtn">Reset Draft</button>
+      
+
+        <div id="results"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const players = [
+  {id:1,name:"Johnny Bench",pos:"C",era:"Legend",contact:95,power:97,defense:99,speed:82,arm:99,pitching:0,rating:99},
+  {id:2,name:"Yogi Berra",pos:"C",era:"Legend",contact:96,power:91,defense:94,speed:75,arm:94,pitching:0,rating:96},
+  {id:3,name:"Mike Piazza",pos:"C",era:"Modern",contact:94,power:99,defense:75,speed:55,arm:75,pitching:0,rating:94},
+  {id:4,name:"Ivan Rodriguez",pos:"C",era:"Modern",contact:96,power:86,defense:99,speed:80,arm:99,pitching:0,rating:96},
+  {id:5,name:"Buster Posey",pos:"C",era:"Modern",contact:94,power:88,defense:91,speed:62,arm:88,pitching:0,rating:94},
+  {id:6,name:"Josh Gibson",pos:"C",era:"Negro Leagues",contact:99,power:100,defense:91,speed:75,arm:94,pitching:0,rating:99},
+
+  {id:7,name:"Lou Gehrig",pos:"1B",era:"Legend",contact:99,power:100,defense:88,speed:70,arm:78,pitching:0,rating:99},
+  {id:8,name:"Albert Pujols",pos:"1B",era:"Modern",contact:98,power:99,defense:91,speed:62,arm:82,pitching:0,rating:98},
+  {id:9,name:"Jimmie Foxx",pos:"1B",era:"Legend",contact:96,power:100,defense:82,speed:70,arm:80,pitching:0,rating:97},
+  {id:10,name:"Frank Thomas",pos:"1B",era:"Modern",contact:97,power:100,defense:74,speed:50,arm:70,pitching:0,rating:96},
+  {id:11,name:"Miguel Cabrera",pos:"1B",era:"Modern",contact:99,power:96,defense:76,speed:48,arm:76,pitching:0,rating:96},
+  {id:12,name:"Hank Greenberg",pos:"1B",era:"Legend",contact:94,power:98,defense:82,speed:62,arm:80,pitching:0,rating:95},
+  {id:13,name:"Willie McCovey",pos:"1B",era:"Legend",contact:91,power:99,defense:75,speed:50,arm:78,pitching:0,rating:93},
+  {id:14,name:"Jeff Bagwell",pos:"1B",era:"Modern",contact:92,power:94,defense:89,speed:78,arm:83,pitching:0,rating:94},
+  {id:15,name:"Joey Votto",pos:"1B",era:"Modern",contact:97,power:88,defense:81,speed:55,arm:75,pitching:0,rating:91},
+  {id:16,name:"Mark McGwire",pos:"1B",era:"Steroid Era",contact:82,power:100,defense:67,speed:45,arm:72,pitching:0,rating:90},
+
+  {id:17,name:"Rogers Hornsby",pos:"2B",era:"Legend",contact:100,power:97,defense:78,speed:70,arm:80,pitching:0,rating:97},
+  {id:18,name:"Joe Morgan",pos:"2B",era:"Legend",contact:94,power:84,defense:93,speed:99,arm:82,pitching:0,rating:94},
+  {id:19,name:"Jackie Robinson",pos:"2B",era:"Legend",contact:95,power:82,defense:94,speed:96,arm:85,pitching:0,rating:94},
+  {id:20,name:"Roberto Alomar",pos:"2B",era:"Modern",contact:94,power:82,defense:94,speed:88,arm:85,pitching:0,rating:93},
+  {id:21,name:"Craig Biggio",pos:"2B",era:"Modern",contact:91,power:80,defense:86,speed:86,arm:80,pitching:0,rating:89},
+  {id:22,name:"Chase Utley",pos:"2B",era:"Modern",contact:89,power:86,defense:92,speed:76,arm:82,pitching:0,rating:90},
+  {id:23,name:"Jose Altuve",pos:"2B",era:"Modern",contact:95,power:84,defense:82,speed:78,arm:78,pitching:0,rating:90},
+  {id:24,name:"Marcus Semien",pos:"2B",era:"Modern",contact:88,power:86,defense:88,speed:75,arm:84,pitching:0,rating:89},
+  {id:25,name:"Nap Lajoie",pos:"2B",era:"Dead Ball",contact:98,power:82,defense:86,speed:77,arm:84,pitching:0,rating:92},
+
+  {id:26,name:"Mike Schmidt",pos:"3B",era:"Legend",contact:91,power:100,defense:97,speed:72,arm:93,pitching:0,rating:97},
+  {id:27,name:"George Brett",pos:"3B",era:"Legend",contact:99,power:88,defense:86,speed:74,arm:86,pitching:0,rating:94},
+  {id:28,name:"Chipper Jones",pos:"3B",era:"Modern",contact:96,power:94,defense:80,speed:70,arm:82,pitching:0,rating:93},
+  {id:29,name:"Adrian Beltre",pos:"3B",era:"Modern",contact:92,power:91,defense:98,speed:65,arm:95,pitching:0,rating:94},
+  {id:30,name:"Brooks Robinson",pos:"3B",era:"Legend",contact:88,power:75,defense:100,speed:63,arm:90,pitching:0,rating:89},
+  {id:31,name:"Wade Boggs",pos:"3B",era:"Legend",contact:100,power:70,defense:83,speed:55,arm:75,pitching:0,rating:86},
+  {id:32,name:"Alex Rodriguez",pos:"3B",era:"Modern",contact:95,power:99,defense:92,speed:86,arm:94,pitching:0,rating:97},
+  {id:33,name:"Nolan Arenado",pos:"3B",era:"Modern",contact:88,power:92,defense:100,speed:62,arm:94,pitching:0,rating:93},
+  {id:34,name:"Jose Ramirez",pos:"3B",era:"Modern",contact:93,power:91,defense:89,speed:86,arm:82,pitching:0,rating:92},
+  {id:35,name:"Manny Machado",pos:"3B",era:"Modern",contact:90,power:91,defense:94,speed:70,arm:93,pitching:0,rating:92},
+
+  {id:36,name:"Honus Wagner",pos:"SS",era:"Dead Ball",contact:99,power:85,defense:95,speed:96,arm:92,pitching:0,rating:96},
+  {id:37,name:"Cal Ripken Jr.",pos:"SS",era:"Legend",contact:92,power:92,defense:94,speed:55,arm:90,pitching:0,rating:92},
+  {id:38,name:"Derek Jeter",pos:"SS",era:"Modern",contact:96,power:80,defense:76,speed:82,arm:80,pitching:0,rating:88},
+  {id:39,name:"Ozzie Smith",pos:"SS",era:"Legend",contact:85,power:55,defense:100,speed:96,arm:85,pitching:0,rating:84},
+  {id:40,name:"Barry Larkin",pos:"SS",era:"Modern",contact:92,power:80,defense:91,speed:91,arm:82,pitching:0,rating:90},
+  {id:41,name:"Ernie Banks",pos:"SS",era:"Legend",contact:90,power:96,defense:83,speed:70,arm:86,pitching:0,rating:92},
+  {id:42,name:"Francisco Lindor",pos:"SS",era:"Modern",contact:91,power:88,defense:95,speed:82,arm:92,pitching:0,rating:92},
+  {id:43,name:"Bobby Witt Jr.",pos:"SS",era:"Modern",contact:92,power:93,defense:89,speed:99,arm:93,pitching:0,rating:95},
+  {id:44,name:"Nomar Garciaparra",pos:"SS",era:"Modern",contact:97,power:88,defense:79,speed:80,arm:82,pitching:0,rating:91},
+  {id:45,name:"Troy Tulowitzki",pos:"SS",era:"Modern",contact:91,power:92,defense:94,speed:62,arm:96,pitching:0,rating:92},
+        {id:46,name:"Babe Ruth",pos:"OF",era:"Legend",contact:98,power:100,defense:80,speed:70,arm:88,pitching:0,rating:99},
+  {id:47,name:"Barry Bonds",pos:"OF",era:"Steroid Era",contact:100,power:100,defense:95,speed:92,arm:88,pitching:0,rating:100},
+  {id:48,name:"Willie Mays",pos:"OF",era:"Legend",contact:97,power:98,defense:100,speed:96,arm:98,pitching:0,rating:99},
+  {id:49,name:"Hank Aaron",pos:"OF",era:"Legend",contact:97,power:98,defense:92,speed:83,arm:90,pitching:0,rating:98},
+  {id:50,name:"Ted Williams",pos:"OF",era:"Legend",contact:100,power:98,defense:74,speed:60,arm:78,pitching:0,rating:96},
+  {id:51,name:"Mickey Mantle",pos:"OF",era:"Legend",contact:94,power:100,defense:89,speed:96,arm:92,pitching:0,rating:98},
+  {id:52,name:"Ken Griffey Jr.",pos:"OF",era:"Modern",contact:93,power:97,defense:99,speed:86,arm:97,pitching:0,rating:97},
+  {id:53,name:"Mike Trout",pos:"OF",era:"Modern",contact:96,power:98,defense:93,speed:93,arm:88,pitching:0,rating:97},
+  {id:54,name:"Roberto Clemente",pos:"OF",era:"Legend",contact:97,power:86,defense:99,speed:82,arm:100,pitching:0,rating:95},
+  {id:55,name:"Stan Musial",pos:"OF",era:"Legend",contact:99,power:94,defense:84,speed:75,arm:83,pitching:0,rating:95},
+  {id:56,name:"Joe DiMaggio",pos:"OF",era:"Legend",contact:96,power:95,defense:97,speed:78,arm:88,pitching:0,rating:95},
+  {id:57,name:"Rickey Henderson",pos:"OF",era:"Legend",contact:91,power:82,defense:88,speed:100,arm:82,pitching:0,rating:91},
+  {id:58,name:"Ichiro Suzuki",pos:"OF",era:"Modern",contact:100,power:72,defense:98,speed:96,arm:97,pitching:0,rating:93},
+  {id:59,name:"Tony Gwynn",pos:"OF",era:"Modern",contact:100,power:70,defense:86,speed:70,arm:82,pitching:0,rating:90},
+  {id:60,name:"Reggie Jackson",pos:"OF",era:"Legend",contact:86,power:97,defense:78,speed:66,arm:88,pitching:0,rating:89},
+  {id:61,name:"Vladimir Guerrero",pos:"OF",era:"Modern",contact:95,power:95,defense:80,speed:74,arm:100,pitching:0,rating:94},
+  {id:62,name:"Mookie Betts",pos:"OF",era:"Modern",contact:94,power:92,defense:99,speed:88,arm:94,pitching:0,rating:95},
+  {id:63,name:"Aaron Judge",pos:"OF",era:"Modern",contact:91,power:100,defense:88,speed:70,arm:95,pitching:0,rating:95},
+  {id:64,name:"Juan Soto",pos:"OF",era:"Modern",contact:99,power:95,defense:74,speed:55,arm:78,pitching:0,rating:92},
+  {id:65,name:"Bryce Harper",pos:"OF",era:"Modern",contact:93,power:95,defense:82,speed:75,arm:92,pitching:0,rating:92},
+  {id:66,name:"Larry Walker",pos:"OF",era:"Modern",contact:94,power:93,defense:95,speed:82,arm:97,pitching:0,rating:95},
+  {id:67,name:"Manny Ramirez",pos:"OF",era:"Modern",contact:96,power:98,defense:65,speed:45,arm:78,pitching:0,rating:91},
+  {id:68,name:"Sammy Sosa",pos:"OF",era:"Steroid Era",contact:88,power:98,defense:83,speed:78,arm:92,pitching:0,rating:91},
+  {id:69,name:"Frank Robinson",pos:"OF",era:"Legend",contact:94,power:96,defense:86,speed:75,arm:88,pitching:0,rating:93},
+  {id:70,name:"Ronald Acuna Jr.",pos:"OF",era:"Modern",contact:92,power:95,defense:84,speed:98,arm:99,pitching:0,rating:95},
+
+  {id:71,name:"Shohei Ohtani",pos:"DH",era:"Modern",contact:94,power:100,defense:82,speed:88,arm:93,pitching:96,rating:99},
+  {id:72,name:"David Ortiz",pos:"DH",era:"Modern",contact:91,power:98,defense:35,speed:35,arm:65,pitching:0,rating:90},
+  {id:73,name:"Edgar Martinez",pos:"DH",era:"Modern",contact:99,power:87,defense:40,speed:40,arm:70,pitching:0,rating:89},
+
+  {id:74,name:"Walter Johnson",pos:"SP",era:"Dead Ball",contact:0,power:0,defense:0,speed:0,arm:0,pitching:100,rating:100},
+  {id:75,name:"Cy Young",pos:"SP",era:"Dead Ball",contact:0,power:0,defense:0,speed:0,arm:0,pitching:98,rating:98},
+  {id:76,name:"Sandy Koufax",pos:"SP",era:"Legend",contact:0,power:0,defense:0,speed:0,arm:0,pitching:99,rating:99},
+  {id:77,name:"Bob Gibson",pos:"SP",era:"Legend",contact:0,power:0,defense:0,speed:0,arm:0,pitching:99,rating:99},
+  {id:78,name:"Pedro Martinez",pos:"SP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:100,rating:100},
+  {id:79,name:"Randy Johnson",pos:"SP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:99,rating:99},
+  {id:80,name:"Greg Maddux",pos:"SP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:98,rating:98},
+  {id:81,name:"Roger Clemens",pos:"SP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:99,rating:99},
+  {id:82,name:"Tom Seaver",pos:"SP",era:"Legend",contact:0,power:0,defense:0,speed:0,arm:0,pitching:97,rating:97},
+  {id:83,name:"Nolan Ryan",pos:"SP",era:"Legend",contact:0,power:0,defense:0,speed:0,arm:0,pitching:96,rating:96},
+  {id:84,name:"Clayton Kershaw",pos:"SP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:98,rating:98},
+  {id:85,name:"Justin Verlander",pos:"SP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:96,rating:96},
+  {id:86,name:"Max Scherzer",pos:"SP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:96,rating:96},
+  {id:87,name:"Roy Halladay",pos:"SP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:96,rating:96},
+  {id:88,name:"Jacob deGrom",pos:"SP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:99,rating:99},
+  {id:89,name:"Gerrit Cole",pos:"SP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:95,rating:95},
+  {id:90,name:"Tarik Skubal",pos:"SP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:94,rating:94},
+  {id:91,name:"Paul Skenes",pos:"SP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:93,rating:93},
+
+  {id:92,name:"Mariano Rivera",pos:"CP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:100,rating:100},
+  {id:93,name:"Trevor Hoffman",pos:"CP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:96,rating:96},
+  {id:94,name:"Billy Wagner",pos:"CP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:96,rating:96},
+  {id:95,name:"Dennis Eckersley",pos:"CP",era:"Legend",contact:0,power:0,defense:0,speed:0,arm:0,pitching:97,rating:97},
+  {id:96,name:"Goose Gossage",pos:"CP",era:"Legend",contact:0,power:0,defense:0,speed:0,arm:0,pitching:95,rating:95},
+  {id:97,name:"Rollie Fingers",pos:"CP",era:"Legend",contact:0,power:0,defense:0,speed:0,arm:0,pitching:94,rating:94},
+  {id:98,name:"Craig Kimbrel",pos:"CP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:94,rating:94},
+  {id:99,name:"Kenley Jansen",pos:"CP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:94,rating:94},
+  {id:100,name:"Emmanuel Clase",pos:"CP",era:"Modern",contact:0,power:0,defense:0,speed:0,arm:0,pitching:95,rating:95}
+];
+    const maxRoster = 26;
+let drafted = [];
+
+const list = document.getElementById("playerList");
+const teamList = document.getElementById("teamList");
+const search = document.getElementById("search");
+const posFilter = document.getElementById("posFilter");
+const eraFilter = document.getElementById("eraFilter");
+const simBtn = document.getElementById("simBtn");
+
+function isHitter(p) {
+  return p.pos !== "SP" && p.pos !== "CP";
+}
+
+function infieldCount() {
+  return drafted.filter(p => ["1B", "2B", "3B", "SS"].includes(p.pos)).length;
+}
+
+function reqs() {
+  return {
+    c: drafted.filter(p => p.pos === "C").length,
+    inf: infieldCount(),
+    of: drafted.filter(p => p.pos === "OF").length,
+    dh: drafted.filter(p => p.pos === "DH").length,
+    sp: drafted.filter(p => p.pos === "SP").length,
+    cp: drafted.filter(p => p.pos === "CP").length
+  };
+}
+
+function makeCard(p, team = false) {
+  const div = document.createElement("div");
+  div.className = "player-card" + (team ? " team-card" : "");
+
+  if (!team && drafted.some(d => d.id === p.id)) {
+    div.classList.add("drafted");
+  }
+
+  div.innerHTML = `
+    <div class="row">
+      <div>
+        <div class="name"><span class="pos">${p.pos}</span> ${p.name}</div>
+        <div class="meta">${p.era} • Prime rating ${p.rating}</div>
+      </div>
+      <div class="rating">${p.rating}</div>
+    </div>
+
+    <div class="attrs">
+      <div class="attr"><strong>${p.contact || "-"}</strong>CON</div>
+      <div class="attr"><strong>${p.power || "-"}</strong>POW</div>
+      <div class="attr"><strong>${p.defense || "-"}</strong>DEF</div>
+      <div class="attr"><strong>${p.speed || "-"}</strong>SPD</div>
+      <div class="attr"><strong>${p.arm || "-"}</strong>ARM</div>
+      <div class="attr"><strong>${p.pitching || "-"}</strong>PIT</div>
+    </div>
+  `;
+
+  div.addEventListener("click", () => {
+    if (team) {
+      removePlayer(p.id);
+    } else {
+      draftPlayer(p);
+    }
+  });
+
+  return div;
+}
+
+function renderDraftBoard() {
+  const q = search.value.toLowerCase();
+  const pos = posFilter.value;
+  const era = eraFilter.value;
+
+  list.innerHTML = "";
+
+  players
+    .filter(p => p.name.toLowerCase().includes(q))
+    .filter(p => pos === "ALL" || p.pos === pos)
+    .filter(p => era === "ALL" || p.era === era)
+    .sort((a, b) => b.rating - a.rating)
+    .forEach(p => {
+      list.appendChild(makeCard(p, false));
+    });
+}
+
+function renderTeam() {
+  teamList.innerHTML = "";
+
+  drafted.forEach(p => {
+    teamList.appendChild(makeCard(p, true));
+  });
+}
+
+function teamStats() {
+  const hitters = drafted.filter(isHitter);
+  const pitchers = drafted.filter(p => !isHitter(p));
+
+  const offense = hitters.length
+    ? Math.round(
+        hitters.reduce((s, p) => s + p.contact * .42 + p.power * .42 + p.speed * .16, 0) / hitters.length
+      )
+    : 0;
+
+  const defense = hitters.length
+    ? Math.round(
+        hitters.reduce((s, p) => s + p.defense * .55 + p.arm * .25 + p.speed * .20, 0) / hitters.length
+      )
+    : 0;
+
+  const pitching = pitchers.length
+    ? Math.round(pitchers.reduce((s, p) => s + p.pitching, 0) / pitchers.length)
+    : 0;
+
+  const r = reqs();
+
+  let chemistry = 0;
+
+  chemistry += Math.min(r.c, 1) * 3;
+  chemistry += Math.min(r.inf, 4) * 1.5;
+  chemistry += Math.min(r.of, 3) * 1.5;
+  chemistry += Math.min(r.dh, 1) * 2;
+  chemistry += Math.min(r.sp, 5) * 1.2;
+  chemistry += Math.min(r.cp, 1) * 3;
+
+  const eraCounts = {};
+
+  drafted.forEach(p => {
+    eraCounts[p.era] = (eraCounts[p.era] || 0) + 1;
+  });
+
+  const maxEra = Math.max(0, ...Object.values(eraCounts));
+
+  if (maxEra >= 8) chemistry += 4;
+  if (maxEra >= 13) chemistry += 4;
+
+  chemistry = Math.round(chemistry);
+
+  const overall = drafted.length
+    ? Math.round(offense * .38 + defense * .22 + pitching * .32 + chemistry * .08)
+    : 0;
+
+  return {
+    offense,
+    defense,
+    pitching,
+    chemistry,
+    overall
+  };
+}
+
+function updateReq(id, label, val, target) {
+  const el = document.getElementById(id);
+
+  el.textContent = `${label}: ${val}/${target}`;
+  el.className = "req " + (val >= target ? "good" : "bad");
+}
+
+function updateUI() {
+  renderDraftBoard();
+  renderTeam();
+
+  const st = teamStats();
+  const r = reqs();
+
+  document.getElementById("count").textContent = drafted.length + "/26";
+  document.getElementById("overall").textContent = st.overall;
+  document.getElementById("offense").textContent = st.offense;
+  document.getElementById("defense").textContent = st.defense;
+  document.getElementById("pitching").textContent = st.pitching;
+  document.getElementById("chemistry").textContent = st.chemistry;
+
+  updateReq("reqC", "C", r.c, 1);
+  updateReq("reqIF", "IF", r.inf, 4);
+  updateReq("reqOF", "OF", r.of, 3);
+  updateReq("reqDH", "DH", r.dh, 1);
+  updateReq("reqSP", "SP", r.sp, 5);
+  updateReq("reqCP", "CP", r.cp, 1);
+
+  simBtn.disabled = drafted.length !== maxRoster;
+}
+
+function draftPlayer(p) {
+  if (drafted.length >= maxRoster) return;
+
+  if (drafted.some(d => d.id === p.id)) return;
+
+  drafted.push(p);
+
+  document.getElementById("results").innerHTML = "";
+
+  updateUI();
+}
+
+function removePlayer(id) {
+  drafted = drafted.filter(p => p.id !== id);
+
+  document.getElementById("results").innerHTML = "";
+
+  updateUI();
+}
+
+function autoDraft() {
+  drafted = [];
+
+  const needs = [
+    ["C", 2],
+    ["1B", 2],
+    ["2B", 2],
+    ["3B", 2],
+    ["SS", 2],
+    ["OF", 5],
+    ["DH", 1],
+    ["SP", 8],
+    ["CP", 2]
+  ];
+
+  needs.forEach(([pos, n]) => {
+    players
+      .filter(p => p.pos === pos)
+      .sort((a, b) => b.rating - a.rating)
+      .slice(0, n)
+      .forEach(p => drafted.push(p));
+  });
+
+  drafted = drafted.slice(0, 26);
+
+  document.getElementById("results").innerHTML = "";
+
+  updateUI();
+}
+
+function simulateSeries(teamPower, opponentPower, games) {
+  let wins = 0;
+  let losses = 0;
+  const needed = Math.ceil(games / 2);
+
+  while (wins < needed && losses < needed) {
+    const performance = teamPower + (Math.random() * 18 - 8);
+    const opponent = opponentPower + (Math.random() * 18 - 8);
+
+    if (performance >= opponent) {
+      wins++;
+    } else {
+      losses++;
+    }
+  }
+
+  return {
+    wins,
+    losses,
+    advanced: wins > losses
+  };
+}
+
+function simulateSeason() {
+  const st = teamStats();
+  const power = st.overall + (Math.random() * 4 - 2);
+
+  let wins = 0;
+  let losses = 0;
+
+  for (let i = 0; i < 162; i++) {
+    const opponent = 78 + Math.random() * 18;
+    const chaos = Math.random() < .20 ? Math.random() * 8 : 0;
+    const game = power + (Math.random() * 20 - 9) - chaos;
+
+    if (game >= opponent) {
+      wins++;
+    } else {
+      losses++;
+    }
+  }
+
+  const results = document.getElementById("results");
+  const pct = (wins / 162).toFixed(3);
+
+  let html = "";
+
+  if (wins >= 120) {
+    html += "🔥 Historic regular season<br>";
+  } else if (wins >= 105) {
+    html += "💪 Elite regular season<br>";
+  } else if (wins >= 90) {
+    html += "✅ Playoff-level squad<br>";
+  } else {
+    html += "😬 Not enough. The front office is cooked.<br>";
+  }
+
+  html += `Regular Season: ${wins}W - ${losses}L<br>`;
+  html += `Win %: ${pct}<br>`;
+
+  if (wins < 90) {
+    html += `<span style="font-size:.95rem;color:#ddd;">Missed playoffs. Overall ${st.overall}</span>`;
+    results.style.color = "#ff6666";
+    results.innerHTML = html;
+    return;
+  }
+
+  const ds = simulateSeries(power, 90 + Math.random() * 6, 5);
+
+  if (!ds.advanced) {
+    html += `Lost in Division Series ${ds.wins}-${ds.losses}`;
+    results.style.color = "#ffaa00";
+    results.innerHTML = html;
+    return;
+  }
+
+  const cs = simulateSeries(power, 92 + Math.random() * 6, 7);
+
+  if (!cs.advanced) {
+    html += `Won DS ${ds.wins}-${ds.losses}<br>`;
+    html += `Lost in Championship Series ${cs.wins}-${cs.losses}`;
+    results.style.color = "#ffaa00";
+    results.innerHTML = html;
+    return;
+  }
+
+  const ws = simulateSeries(power, 94 + Math.random() * 6, 7);
+
+  if (ws.advanced) {
+    html += `Won DS ${ds.wins}-${ds.losses}<br>`;
+    html += `Won CS ${cs.wins}-${cs.losses}<br>`;
+    html += `🏆 WORLD SERIES CHAMPIONS ${ws.wins}-${ws.losses} 🏆`;
+    results.style.color = "#00ff88";
+  } else {
+    html += `Won DS ${ds.wins}-${ds.losses}<br>`;
+    html += `Won CS ${cs.wins}-${cs.losses}<br>`;
+    html += `Lost World Series ${ws.wins}-${ws.losses}`;
+    results.style.color = "#ffaa00";
+  }
+
+  html += `<br><span style="font-size:.95rem;color:#ddd;">`;
+  html += `Overall ${st.overall} • OFF ${st.offense} • DEF ${st.defense} • PIT ${st.pitching} • CHEM ${st.chemistry}`;
+  html += `</span>`;
+
+  results.innerHTML = html;
+}
+
+search.addEventListener("input", renderDraftBoard);
+posFilter.addEventListener("change", renderDraftBoard);
+eraFilter.addEventListener("change", renderDraftBoard);
+
+document.getElementById("simBtn").addEventListener("click", simulateSeason);
+document.getElementById("autoBtn").addEventListener("click", autoDraft);
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  drafted = [];
+  document.getElementById("results").innerHTML = "";
+  updateUI();
+});
+
+updateUI();
+</script>
+</body>
+</html>
